@@ -2,6 +2,8 @@
 
 void HarmonizerEngine::prepare(double sampleRate, int maxBlockSize)
 {
+    currentSampleRate = sampleRate;
+    samplesProcessed = 0;
     detector.prepare(sampleRate, 1);
     input.setSize(1, maxBlockSize);
     voiceOutput.setSize(1, maxBlockSize);
@@ -18,15 +20,31 @@ void HarmonizerEngine::process(juce::AudioBuffer<float> &buffer, int startSample
     input.copyFrom(0, 0, buffer, 0, startSample, numSamples);
 
     detector.pushSamples(input, numSamples);
-    parameters.detectedFrequency = detector.getFrequency();
+    const float frequency = detector.getFrequency();
+    parameters.detectedFrequency = frequency;
+    if (frequency > 0.0f)
+        lastInputFrequency = frequency; // keep the last pitch through gaps, so voices don't flip quality
+
+    PitchLog::Entry logEntry;
+    logEntry.timeSeconds = (double)samplesProcessed / currentSampleRate;
+    logEntry.inputRmsDb = juce::Decibels::gainToDecibels(input.getRMSLevel(0, 0, numSamples), -100.0f);
+    logEntry.frequency = frequency;
+    samplesProcessed += numSamples;
 
     outputCombined.clear(0, 0, numSamples);
     for (int i = 0; i < notes.getNumActiveVoices(); i++)
     {
-        voices[i].setSemitones(notes.getSemitoneShiftFor(i));
+        const float shift = notes.getSemitoneShiftFor(i, lastInputFrequency);
+        if (i < (int)logEntry.shifts.size())
+            logEntry.shifts[(size_t)i] = shift;
+        logEntry.numVoices = i + 1;
+
+        voices[i].setSemitones(shift);
         voices[i].process(input, voiceOutput, numSamples);
         outputCombined.addFrom(0, 0, voiceOutput, 0, 0, numSamples);
     }
+
+    pitchLog.push(logEntry); // does nothing unless logging is switched on in the GUI
 
     // ISOLATION TEST: drop the dry signal so only the shifted voices are output.
     // Restore with: buffer.applyGain(0, startSample, numSamples, parameters.dryGain);

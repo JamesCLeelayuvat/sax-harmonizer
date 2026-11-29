@@ -152,7 +152,6 @@
     <ClCompile Include="..\..\Source\DSP\PitchDetector.cpp"/>
     <ClCompile Include="..\..\Source\DSP\PitchShifter.cpp"/>
     <ClCompile Include="..\..\Source\DSP\ReferencePitchShifter.cpp"/>
-    <ClCompile Include="..\..\Source\GUI\NoteKeyboard.cpp"/>
     <ClCompile Include="..\..\Source\Midi\NoteController.cpp"/>
     <ClCompile Include="..\..\Source\Utils\TuningUtils.cpp"/>
     <ClCompile Include="..\..\..\..\..\..\..\..\Program Files\JUCE\modules\juce_audio_basics\audio_play_head\juce_AudioPlayHead.cpp">
@@ -3210,10 +3209,10 @@
     <ClInclude Include="..\..\Source\DSP\PitchDetector.h"/>
     <ClInclude Include="..\..\Source\DSP\PitchShifter.h"/>
     <ClInclude Include="..\..\Source\DSP\ReferencePitchShifter.h"/>
-    <ClInclude Include="..\..\Source\GUI\NoteKeyboard.h"/>
     <ClInclude Include="..\..\Source\GUI\LevelMeter.h"/>
     <ClInclude Include="..\..\Source\Midi\NoteController.h"/>
     <ClInclude Include="..\..\Source\Utils\RingBuffer.h"/>
+    <ClInclude Include="..\..\Source\Utils\PitchLog.h"/>
     <ClInclude Include="..\..\Source\Utils\TuningUtils.h"/>
     <ClInclude Include="..\..\..\..\..\..\..\..\Program Files\JUCE\modules\juce_audio_basics\audio_play_head\juce_AudioPlayHead.h"/>
     <ClInclude Include="..\..\..\..\..\..\..\..\Program Files\JUCE\modules\juce_audio_basics\buffers\juce_AudioChannelSet.h"/>

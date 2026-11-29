@@ -2,7 +2,6 @@
 
 #include <JuceHeader.h>
 #include "DSP/HarmonizerEngine.h"
-#include "GUI/NoteKeyboard.h"
 #include "GUI/LevelMeter.h"
 
 //==============================================================================
@@ -36,6 +35,12 @@ private:
     void timerCallback() override;
     void showAudioSettings();
     void updateVoicesLabel (float inputFrequency);
+    void updateIntervalButtons();
+    void startPitchLog();
+    void stopPitchLog();
+    void writePitchLog(); // drains the engine's PitchLog into the CSV
+    void startRecording();
+    void stopRecording();
     void setUpGainSlider (juce::Slider& slider, juce::Label& label, const juce::String& name,
                           double initialDb, std::function<void (float)> onGainChange);
 
@@ -53,9 +58,29 @@ private:
     juce::Label titleLabel, pitchLabel, voicesLabel;
     juce::TextButton settingsButton { "Audio Settings..." };
     juce::TextButton clearButton { "Clear" };
-    juce::ComboBox transpositionBox;
-    juce::Label transpositionLabel;
-    NoteKeyboard keyboard { engine.getNoteController() };
+    juce::TextButton logButton { "Log pitch" };
+
+    // Pitch log (GUI thread only)
+    juce::File logFile;
+    std::unique_ptr<juce::FileOutputStream> logStream;
+    int logRows = 0;
+
+    // WAV recording, left = mic input, right = output. The GUI thread starts and stops
+    // it; the audio thread hands samples to a ThreadedWriter, whose FIFO is emptied to
+    // disk on recordThread. (recordThread is declared first, so it outlives the writer.)
+    juce::TextButton recordButton { "Record" };
+    juce::TimeSliceThread recordThread { "WAV recorder" };
+    std::unique_ptr<juce::AudioFormatWriter::ThreadedWriter> threadedWriter;
+    juce::CriticalSection writerLock;                                          // guards activeWriter
+    std::atomic<juce::AudioFormatWriter::ThreadedWriter*> activeWriter { nullptr }; // what the audio thread writes to
+    juce::AudioBuffer<float> recordBuffer;                                     // audio thread only
+    std::atomic<double> currentSampleRate { 44100.0 };
+    juce::File recordFile;
+    juce::uint32 recordStartMs = 0;
+    juce::ComboBox keyBox, directionBox, transpositionBox;
+    juce::Label keyLabel, directionLabel, transpositionLabel;
+    // One toggle per interval number, 2nd .. 7th
+    std::array<juce::TextButton, NoteController::highestInterval - NoteController::lowestInterval + 1> intervalButtons;
     juce::Slider dryGainSlider, harmonyGainSlider, masterGainSlider;
     juce::Label dryGainLabel, harmonyGainLabel, masterGainLabel;
     LevelMeter inputMeter, outputMeter;

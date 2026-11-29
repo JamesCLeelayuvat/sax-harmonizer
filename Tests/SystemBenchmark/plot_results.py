@@ -5,6 +5,7 @@ Usage: python plot_results.py [--csv benchmark_results.csv] [--pdf benchmark_res
 Both paths default to the current working directory.
 """
 import argparse
+import re
 import csv
 import math
 from collections import defaultdict
@@ -23,7 +24,8 @@ GRID = "#e4e3df"
 ROW_STRIPE = "#f3f2ef"
 
 # Fixed colour per entity, shared by every page
-SHIFTER_COLORS = {"PitchShifter": "#2a78d6", "ReferencePitchShifter": "#eb6834"}
+SHIFTER_COLORS = {"PitchShifter": "#2a78d6", "ReferencePitchShifter": "#eb6834", "Signalsmith": "#b13d60"}
+
 BUILD_COLORS = {"Release": "#2a78d6", "Debug": "#eb6834"}
 SHIFTERS = list(SHIFTER_COLORS)
 BUILDS = list(BUILD_COLORS)
@@ -59,17 +61,28 @@ def number(row, key):
 PAGE_LABEL = ""  # set from --label, stamped in the top-right corner of every page
 
 
+SHOW_SUBTITLE = True  # --no-subtitle: one large title sitting just above the chart, nothing else
+
+
 def page_title(fig, title, subtitle):
+    if not SHOW_SUBTITLE:
+        title = re.sub(r"^Test \d+: ", "", title)  # poster: drop the "Test N: " numbering too
+        content_top = max(ax.get_position().y1 for ax in fig.axes)
+        text = fig.text(0.06, content_top + 0.07, title, fontsize=22, fontweight="bold", va="bottom")
+        # Shrink a long title until it fits inside the page (larger --scale makes the page narrower)
+        while text.get_window_extent().x1 > 0.97 * fig.bbox.width and text.get_fontsize() > 12:
+            text.set_fontsize(text.get_fontsize() - 0.5)
+        return
     if PAGE_LABEL:
         fig.text(0.97, 0.975, PAGE_LABEL, fontsize=9.5, color=INK_SECONDARY, ha="right", va="top")
     fig.text(0.06, 0.945, title, fontsize=15, fontweight="bold", va="bottom")
-    fig.text(0.06, 0.935, subtitle, fontsize=9.5, color=INK_SECONDARY, va="top", linespacing=1.45)
+    fig.text(0.06, 0.935, subtitle, fontsize=9.5, color=INK_SECONDARY, va="top", linespacing=1.45, wrap=True)
 
 
 def plot_shifter_dots(pdf, rows, column, ylabel, title, subtitle):
     fig, ax = plt.subplots(figsize=PAGE_SIZE)
     fig.subplots_adjust(left=0.08, right=0.97, top=0.82, bottom=0.09)
-    dodge = {"PitchShifter": -0.17, "ReferencePitchShifter": 0.17}
+    dodge = {"PitchShifter": -0.25, "ReferencePitchShifter": 0, "Signalsmith": 0.25}
 
     for shifter in SHIFTERS:
         subset = [r for r in rows if r["shifter"] == shifter]
@@ -120,7 +133,7 @@ def plot_detector(pdf, rows, timbre_rows):
         gap_note = f"This tone's fundamental is {gap_low:.0f} to {gap_high:.0f} dB below its strongest harmonic (5 sampled notes). "
 
     fig, ax = plt.subplots(figsize=PAGE_SIZE)
-    fig.subplots_adjust(left=0.08, right=0.92, top=0.82, bottom=0.09)
+    fig.subplots_adjust(left=0.08, right=0.89, top=0.80, bottom=0.09)
     color = SHIFTER_COLORS["PitchShifter"]
     ax.bar(positions, high - low, bottom=low, width=0.6, color=color, alpha=0.35, label="Min to max error")
     ax.scatter(positions, mean, s=30, color=color, edgecolors=SURFACE, linewidths=0.8, zorder=3, label="Mean error")
@@ -138,6 +151,7 @@ def plot_detector(pdf, rows, timbre_rows):
     ax.set_xlabel("Input note (pitch order)")
     ax.set_ylabel("Detected frequency error (cents, relative to the measured input)")
     ax.grid(axis="x", visible=False)
+    ax.set_ylim(top=1200.0 * math.log2(12) * 1.1)  # room for the legend above the harmonic 12 line
     ax.legend(loc="upper left", ncols=2)
     page_title(fig, "Test 2: Pitch detection accuracy",
                f"PitchDetector on STK Saxofony tones. {count} estimates over {len(notes)} notes (8 trials per note); "
@@ -216,22 +230,28 @@ def plot_timbre_tables(pdf, rows):
 
         shifts = sorted({int(r["shift_semitones"]) for r in note_rows})
         row_height = 1.0 / (len(shifts) + 3)
-        columns_x = [0.03] + [0.125 + 0.095 * i for i in range(5)] + [0.605 + 0.095 * i for i in range(5)]
+        # Shift column, then one group of 5 right-aligned columns per shifter, spread over the page width
+        group_width = 0.95 / len(SHIFTERS)
+        column_step = group_width / 5.3
+        columns_x = [0.03] + [0.05 + group * group_width + (column + 1) * column_step
+                              for group in range(len(SHIFTERS)) for column in range(5)]
+        head_size = 7.5 if len(SHIFTERS) <= 2 else 6.5
+        value_size = 8.5 if len(SHIFTERS) <= 2 else 8
 
         def text(x, y, value, **kwargs):
             ax.text(x, y, value, transform=ax.transAxes, ha=kwargs.pop("ha", "right"), va="center", **kwargs)
 
         top = 1.0
         for index, shifter in enumerate(SHIFTERS):
-            start = columns_x[1 + 5 * index] - 0.075
+            start = columns_x[1 + 5 * index] - column_step * 0.9
             end = columns_x[5 + 5 * index]
             text(start, top - row_height * 0.5, shifter, ha="left", fontweight="bold", fontsize=10)
             ax.plot([start, end], [top - row_height, top - row_height], transform=ax.transAxes,
                     color=SHIFTER_COLORS[shifter], linewidth=2.5, solid_capstyle="butt")
             for column, head in enumerate(column_heads):
-                text(columns_x[1 + 5 * index + column], top - row_height * 1.75, head, fontsize=7.5, color=INK_SECONDARY)
+                text(columns_x[1 + 5 * index + column], top - row_height * 1.75, head, fontsize=head_size, color=INK_SECONDARY)
 
-        text(columns_x[0], top - row_height * 1.75, "Shift", fontsize=7.5, color=INK_SECONDARY)
+        text(columns_x[0], top - row_height * 1.75, "Shift", fontsize=head_size, color=INK_SECONDARY)
         header_bottom = top - row_height * 2.5
         ax.plot([0, 1], [header_bottom, header_bottom], transform=ax.transAxes, color=INK_SECONDARY, linewidth=0.8)
 
@@ -244,7 +264,7 @@ def plot_timbre_tables(pdf, rows):
             for index, shifter in enumerate(SHIFTERS):
                 subset = [r for r in note_rows if r["shifter"] == shifter and int(r["shift_semitones"]) == shift]
                 for column, value in enumerate(timbre_summary(subset)):
-                    text(columns_x[1 + 5 * index + column], y, value, fontsize=8.5)
+                    text(columns_x[1 + 5 * index + column], y, value, fontsize=value_size)
 
         page_title(fig, f"Test 4: Timbral quality, {name} ({target:.1f} Hz)",
                    "Each harmonic's interpolated peak in the input against its expected position in the output (8192-sample Hann windows, averaged). "
@@ -261,10 +281,14 @@ def main():
     parser.add_argument("--budget-ms", type=float, default=30.0, help="latency budget that 100%% on the latency chart means")
     parser.add_argument("--tests", default="all", choices=["all", "detector"], help="which pages to draw")
     parser.add_argument("--label", default="", help="text stamped on every page, e.g. algorithm and date")
+    parser.add_argument("--scale", type=float, default=1.0, help="text size multiplier (shrinks the page, e.g. 1.5 for a poster)")
+    parser.add_argument("--no-subtitle", action="store_true", help="only a large title on each page (poster)")
     args = parser.parse_args()
 
-    global PAGE_LABEL
+    global PAGE_LABEL, PAGE_SIZE, SHOW_SUBTITLE
     PAGE_LABEL = args.label
+    SHOW_SUBTITLE = not args.no_subtitle
+    PAGE_SIZE = (11 / args.scale, 8.5 / args.scale)
 
     with open(args.csv, newline="") as file:
         all_rows = list(csv.DictReader(file))

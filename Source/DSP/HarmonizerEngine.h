@@ -7,6 +7,7 @@
 #include "PitchDetector.h"
 #include "../Midi/NoteController.h"
 #include "DspConfig.h"
+#include "../Utils/PitchLog.h"
 
 //==============================================================================
 /*
@@ -18,8 +19,8 @@
     MainComponent then applies the master gain, meters the result, and copies
     channel 0 to the other output channels (both speakers).
 
-    The GUI talks to the engine only through getNoteController() (which
-    harmony notes are selected) and getParameters() (gains in, detected
+    The GUI talks to the engine only through getNoteController() (key,
+    direction and which harmony intervals are selected) and getParameters() (gains in, detected
     pitch out). Both are lock-free, so they're safe to read in process().
 
     The detector and each voice do their own FFTs (the detector's frame is
@@ -35,6 +36,7 @@ public:
 
     NoteController &getNoteController() { return notes; }
     HarmonizerParameters &getParameters() { return parameters; }
+    PitchLog &getPitchLog() { return pitchLog; } // per-block pitch readings, for the GUI's "Log pitch" button
 
 private:
     PitchDetector detector;
@@ -45,4 +47,9 @@ private:
     juce::AudioBuffer<float> input;
     juce::AudioBuffer<float> voiceOutput;    // one voice's output for this block
     juce::AudioBuffer<float> outputCombined; // all the voices summed
+    float lastInputFrequency = 0.0f;         // last non-zero detected pitch (Hz)
+
+    PitchLog pitchLog;
+    double currentSampleRate = 44100.0;
+    juce::int64 samplesProcessed = 0; // for the log's timestamps
 };

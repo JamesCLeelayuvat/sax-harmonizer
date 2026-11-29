@@ -880,9 +880,6 @@
     <ClCompile Include="..\..\Source\DSP\ReferencePitchShifter.cpp">
       <Filter>sax-harmonizer\Source\DSP</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\Source\GUI\NoteKeyboard.cpp">
-      <Filter>sax-harmonizer\Source\GUI</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\Source\Midi\NoteController.cpp">
       <Filter>sax-harmonizer\Source\Midi</Filter>
     </ClCompile>
@@ -4161,9 +4158,6 @@
     <ClInclude Include="..\..\Source\DSP\ReferencePitchShifter.h">
       <Filter>sax-harmonizer\Source\DSP</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\Source\GUI\NoteKeyboard.h">
-      <Filter>sax-harmonizer\Source\GUI</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\Source\GUI\LevelMeter.h">
       <Filter>sax-harmonizer\Source\GUI</Filter>
     </ClInclude>
@@ -4171,6 +4165,9 @@
       <Filter>sax-harmonizer\Source\Midi</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Source\Utils\RingBuffer.h">
+      <Filter>sax-harmonizer\Source\Utils</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Source\Utils\PitchLog.h">
       <Filter>sax-harmonizer\Source\Utils</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Source\Utils\TuningUtils.h">

@@ -4,14 +4,20 @@
               addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1">
   <MAINGROUP id="Sb5Gr8" name="SystemBenchmark">
     <GROUP id="{8C3F7A6B-1D9E-4F30-AB7C-6EAD2F8A4B15}" name="Tests">
-      <FILE id="Sbf1Br" name="SystemBenchmark.cpp" compile="1" resource="0" file="SystemBenchmark.cpp"/>
+      <FILE id="Sbf1Br" name="SystemBenchmark.cpp" compile="1" resource="0"
+            file="SystemBenchmark.cpp"/>
     </GROUP>
     <GROUP id="{9D4A8B7C-2EAF-4A41-BC8D-7FBE3A9B5C26}" name="DSP">
-      <FILE id="Sbf2En" name="HarmonizerEngine.cpp" compile="1" resource="0" file="../../Source/DSP/HarmonizerEngine.cpp"/>
-      <FILE id="Sbf3Pd" name="PitchDetector.cpp" compile="1" resource="0" file="../../Source/DSP/PitchDetector.cpp"/>
-      <FILE id="Sbf4Ps" name="PitchShifter.cpp" compile="1" resource="0" file="../../Source/DSP/PitchShifter.cpp"/>
-      <FILE id="Sbf5Rp" name="ReferencePitchShifter.cpp" compile="1" resource="0" file="../../Source/DSP/ReferencePitchShifter.cpp"/>
-      <FILE id="Sbf6Nc" name="NoteController.cpp" compile="1" resource="0" file="../../Source/Midi/NoteController.cpp"/>
+      <FILE id="Sbf2En" name="HarmonizerEngine.cpp" compile="1" resource="0"
+            file="../../Source/DSP/HarmonizerEngine.cpp"/>
+      <FILE id="Sbf3Pd" name="PitchDetector.cpp" compile="1" resource="0"
+            file="../../Source/DSP/PitchDetector.cpp"/>
+      <FILE id="Sbf4Ps" name="PitchShifter.cpp" compile="1" resource="0"
+            file="../../Source/DSP/PitchShifter.cpp"/>
+      <FILE id="Sbf5Rp" name="ReferencePitchShifter.cpp" compile="1" resource="0"
+            file="../../Source/DSP/ReferencePitchShifter.cpp"/>
+      <FILE id="Sbf6Nc" name="NoteController.cpp" compile="1" resource="0"
+            file="../../Source/Midi/NoteController.cpp"/>
       <FILE id="Sbf7Tu" name="TuningUtils.cpp" compile="1" resource="0" file="../../Source/Utils/TuningUtils.cpp"/>
     </GROUP>
     <GROUP id="{AE5B9C8D-3FB0-4B52-CD9E-80CF4BAC6D37}" name="STK">
@@ -34,8 +40,8 @@
   <EXPORTFORMATS>
     <VS2026 targetFolder="Builds/VisualStudio2026">
       <CONFIGURATIONS>
-        <CONFIGURATION isDebug="1" name="Debug" targetName="SystemBenchmark" headerPath="../../../../ThirdParty/stk/include"/>
-        <CONFIGURATION isDebug="0" name="Release" targetName="SystemBenchmark" headerPath="../../../../ThirdParty/stk/include"/>
+        <CONFIGURATION isDebug="1" name="Debug" targetName="SystemBenchmark" headerPath="../../../../ThirdParty/stk/include&#10;../../../../ThirdParty/signalsmith-stretch/include&#10;../../../../ThirdParty/signalsmith-linear/include"/>
+        <CONFIGURATION isDebug="0" name="Release" targetName="SystemBenchmark" headerPath="../../../../ThirdParty/stk/include&#10;../../../../ThirdParty/signalsmith-stretch/include&#10;../../../../ThirdParty/signalsmith-linear/include"/>
       </CONFIGURATIONS>
     </VS2026>
   </EXPORTFORMATS>
