@@ -10,6 +10,15 @@ Tests/SystemBenchmark/Builds/**/x64/
 Tests/SystemBenchmark/Builds/**/.vs/
 Tests/PitchShifterTests/Builds/
 Tests/SystemBenchmark/Builds/
+Tests/FftuneBenchmark/tones/
+Tests/FftuneBenchmark/results/
+
+# Benchmark results and figures (regenerate with the run_benchmark scripts / plot scripts)
+/benchmark_*.csv
+/benchmark_*.pdf
+/*_comparison.pdf
+/poster_figures/
+__pycache__/
 
 .vs/
 
