@@ -35,7 +35,7 @@ private:
     std::vector<float> squareSum = std::vector<float>(fftSize);
     float frequency = 0;
     float cumulative = 0;
-    const float threshold = 0.1;
+    const float threshold = 0.0075f; // tuned on the SystemBenchmark detector tones (was 0.1); 0.003 and below falls off a cliff into octave-down errors
     int dip = 0;
     juce::dsp::FFT fft{DspConfig::fftOrder + 1};
 

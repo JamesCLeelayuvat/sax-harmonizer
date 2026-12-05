@@ -12,12 +12,14 @@ Tests/PitchShifterTests/Builds/
 Tests/SystemBenchmark/Builds/
 Tests/FftuneBenchmark/tones/
 Tests/FftuneBenchmark/results/
+Tests/AubioBenchmark/results/
 
 # Benchmark results and figures (regenerate with the run_benchmark scripts / plot scripts)
 /benchmark_*.csv
 /benchmark_*.pdf
 /*_comparison.pdf
 /poster_figures/
+/presentation_figures/
 __pycache__/
 
 .vs/

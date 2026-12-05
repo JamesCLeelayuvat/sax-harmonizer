@@ -25,7 +25,8 @@ def group(rows, key_fn):
     return groups
 
 
-def line_page(pdf, groups, x_values, x_labels, y_fn, ylabel, title, subtitle, log=False, label_every=1, ticks=None):
+def line_page(pdf, groups, x_values, x_labels, y_fn, ylabel, title, subtitle, log=False, label_every=1, ticks=None,
+              xlabel=""):
     """One line per shifter, legend plus a direct label at the right end of each line.
     label_every=n puts an x tick (and label) on every n-th point only; ticks= picks the point indices directly."""
     fig = plt.figure(figsize=pr.PAGE_SIZE)
@@ -55,6 +56,7 @@ def line_page(pdf, groups, x_values, x_labels, y_fn, ylabel, title, subtitle, lo
     ticks = ticks if ticks is not None else range(0, len(x_values), label_every)
     ax.set_xticks(list(ticks))
     ax.set_xticklabels([x_labels[i] for i in ticks], fontsize=10)
+    ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     ax.legend(loc="upper left", bbox_to_anchor=(0, 1.08), ncol=len(SHIFTERS), fontsize=10)
     page_title(fig, title, subtitle)
@@ -143,23 +145,24 @@ def main():
                   lambda g: statistics.median(absolute(g, "pitch_error_cents")), "Median |pitch error| (cents)",
                   "Pitch error by input note",
                   "Median over the 24 shifts of each note. Signalsmith's 2048-sample window is short for its algorithm, "
-                  "so its error grows on low notes.", label_every=3)
+                  "so its error grows on low notes.", label_every=3, xlabel="Input note")
         line_page(pdf, by_note, [m for m, _ in notes], [n for _, n in notes],
                   lambda g: max(absolute(g, "pitch_error_cents")), "Worst |pitch error| (cents, log scale)",
                   "Worst-case pitch error by input note",
                   "Largest error over the 24 shifts of each note. Errors near 700 cents (a fifth) on Ab2 to C3 are most likely the "
                   "detector\nlocking onto the wrong harmonic of a smeared output, not the shifter producing a wrong note.", log=True,
-                  label_every=3)
+                  label_every=3, xlabel="Input note")
         line_page(pdf, by_shift, shifts, [f"{s:+d}" for s in shifts],
                   lambda g: statistics.mean(absolute(g, "level_error_db")), "Mean |level error| (dB)",
                   "Output level error by shift",
                   "Mean over every note of the output RMS against the input RMS (test 1).",
-                  ticks=[i for i, s in enumerate(shifts) if s % 2 == 0])
+                  ticks=[i for i, s in enumerate(shifts) if s % 2 == 0], xlabel="Shift (semitones)")
         line_page(pdf, timbre_by_magnitude, magnitudes, [f"±{m}" for m in magnitudes],
                   lambda g: statistics.mean(absolute(g, "level_error_db")), "Mean |harmonic level error| (dB)",
                   "Timbre: harmonic level error by shift size",
                   "Mean over every harmonic of the 5 timbre notes, up and down shifts combined (test 4). "
-                  "A rising line means the\nspectral envelope is distorted more as the shift grows.")
+                  "A rising line means the\nspectral envelope is distorted more as the shift grows.",
+                  xlabel="Shift size (semitones, up or down)")
 
     print(f"Wrote {args.pdf}")
 

@@ -2,6 +2,7 @@
 
 Usage: python plot_results.py [--csv benchmark_results.csv] [--pdf benchmark_results.pdf] [--budget-ms 30]
                               [--tests all|detector] [--label "text stamped on every page"]
+                              [--scale 1.6] [--no-subtitle] [--label-scale 1.5]
 Both paths default to the current working directory.
 """
 import argparse
@@ -63,6 +64,16 @@ PAGE_LABEL = ""  # set from --label, stamped in the top-right corner of every pa
 
 SHOW_SUBTITLE = True  # --no-subtitle: one large title sitting just above the chart, nothing else
 
+LABEL_SCALE = 1.0  # --label-scale: multiplies axis-label, tick and legend text (poster)
+
+
+def set_label_scale(scale):
+    """Enlarges axis labels, tick labels and legends by `scale` (poster figures)."""
+    global LABEL_SCALE
+    LABEL_SCALE = scale
+    plt.rcParams.update({"axes.labelsize": 10 * scale, "xtick.labelsize": 10 * scale,
+                         "ytick.labelsize": 10 * scale, "legend.fontsize": 10 * scale})
+
 
 def page_title(fig, title, subtitle):
     if not SHOW_SUBTITLE:
@@ -121,9 +132,6 @@ def plot_detector(pdf, rows, timbre_rows):
 
     notes = sorted(by_note)
     positions = np.arange(len(notes))
-    low = np.array([min(by_note[n]) for n in notes])
-    high = np.array([max(by_note[n]) for n in notes])
-    mean = np.array([np.mean(by_note[n]) for n in notes])
     count = sum(len(v) for v in by_note.values())
     gross = sum(abs(x) > 50.0 for v in by_note.values() for x in v)
     unvoiced = len(rows) - count  # estimates where the detector returned 0 Hz (no pitch found)
@@ -133,27 +141,50 @@ def plot_detector(pdf, rows, timbre_rows):
         gap_note = f"This tone's fundamental is {gap_low:.0f} to {gap_high:.0f} dB below its strongest harmonic (5 sampled notes). "
 
     fig, ax = plt.subplots(figsize=PAGE_SIZE)
-    fig.subplots_adjust(left=0.08, right=0.89, top=0.80, bottom=0.09)
+    if SHOW_SUBTITLE:
+        fig.subplots_adjust(left=0.08, right=0.89, top=0.80, bottom=0.09)
+    else:  # poster: bigger labels need more margin
+        fig.subplots_adjust(left=0.06 + 0.05 * LABEL_SCALE, right=0.97 - 0.1 * LABEL_SCALE, top=0.82, bottom=0.04 + 0.06 * LABEL_SCALE)
     color = SHIFTER_COLORS["PitchShifter"]
-    ax.bar(positions, high - low, bottom=low, width=0.6, color=color, alpha=0.35, label="Min to max error")
-    ax.scatter(positions, mean, s=30, color=color, edgecolors=SURFACE, linewidths=0.8, zorder=3, label="Mean error")
+    # One dot per note: the mean error over all its estimates
+    mean = np.array([np.mean(by_note[n]) for n in notes])
+    ax.scatter(positions, mean, s=40, color=color, edgecolors=SURFACE, linewidths=0.8, zorder=3)
 
     ax.axhline(0, color=INK, linewidth=1.2, zorder=2)
 
-    # A detector that locks onto harmonic h reads 1200 * log2(h) cents sharp
-    for harmonic in (2, 3, 4, 7, 8, 12):
-        cents = 1200.0 * math.log2(harmonic)
+    # A detector that locks onto harmonic h reads 1200 * log2(h) cents sharp.
+    # Poster (no subtitle): y-axis sized to the second harmonic (or the largest mean, if higher).
+    poster = not SHOW_SUBTITLE
+    top = max(mean.max(), 1200.0 * math.log2(2)) * 1.08 if poster else 1200.0 * math.log2(12)
+    harmonics = [(h, 1200.0 * math.log2(h)) for h in (2, 3, 4, 7, 8, 12) if 1200.0 * math.log2(h) <= top]
+    for _, cents in harmonics:
         ax.axhline(cents, color=INK_SECONDARY, linewidth=0.7, linestyle=(0, (2, 3)), zorder=1)
-        ax.text(len(notes) - 0.3, cents, f"harmonic {harmonic}", fontsize=8, color=INK_SECONDARY, va="center")
 
-    ax.set_xticks(positions, [names[n] for n in notes], rotation=90)
+    if poster:  # large labels don't fit under every bar: label every 4th note (major thirds), upright
+        ticks = [i for i, n in enumerate(notes) if (n - notes[0]) % 4 == 0]
+        ax.set_xticks(ticks, [names[notes[i]] for i in ticks])
+        ax.set_xticks(positions, minor=True)
+    else:
+        ax.set_xticks(positions, [names[n] for n in notes], rotation=90)
     ax.set_xlim(-0.8, len(notes) - 0.4)
-    ax.set_xlabel("Input note (pitch order)")
-    ax.set_ylabel("Detected frequency error (cents, relative to the measured input)")
+    ax.set_xlabel("Input note" if poster else "Input note (pitch order)")
+    ax.set_ylabel("Pitch error (cents)" if poster else "Detected frequency error (cents, relative to the measured input)")
     ax.grid(axis="x", visible=False)
-    ax.set_ylim(top=1200.0 * math.log2(12) * 1.1)  # room for the legend above the harmonic 12 line
-    ax.legend(loc="upper left", ncols=2)
-    page_title(fig, "Test 2: Pitch detection accuracy",
+    bottom = min(0.0, mean.min()) - 0.04 * top
+    ax.set_ylim(bottom, top if poster else top * 1.03)
+
+    # Harmonic labels: push each label up until it clears the one below (harmonics 7 and 8 sit close together)
+    label_size = 8 * LABEL_SCALE
+    label_height = 1.15 * label_size / (ax.get_position().height * fig.get_figheight() * 72)  # in axes fractions
+    to_axes = ax.transData + ax.transAxes.inverted()
+    data_x_axes_y = matplotlib.transforms.blended_transform_factory(ax.transData, ax.transAxes)
+    previous = -1.0
+    for harmonic, cents in harmonics:
+        y = max(to_axes.transform((0, cents))[1], previous + label_height)
+        ax.text(len(notes) - 0.3, y, f"harmonic {harmonic}", fontsize=label_size, color=INK_SECONDARY, va="center",
+                transform=data_x_axes_y)
+        previous = y
+    page_title(fig, "Test 2: Average Pitch Detection Error",
                f"PitchDetector on STK Saxofony tones. {count} estimates over {len(notes)} notes (8 trials per note); "
                f"{gross} are more than 50 cents off; {unvoiced} more returned no pitch (not plotted).\n"
                f"Dashed lines mark where each harmonic falls. {gap_note}\n"
@@ -283,7 +314,9 @@ def main():
     parser.add_argument("--label", default="", help="text stamped on every page, e.g. algorithm and date")
     parser.add_argument("--scale", type=float, default=1.0, help="text size multiplier (shrinks the page, e.g. 1.5 for a poster)")
     parser.add_argument("--no-subtitle", action="store_true", help="only a large title on each page (poster)")
+    parser.add_argument("--label-scale", type=float, default=1.0, help="multiplies axis-label, tick and legend text (poster)")
     args = parser.parse_args()
+    set_label_scale(args.label_scale)
 
     global PAGE_LABEL, PAGE_SIZE, SHOW_SUBTITLE
     PAGE_LABEL = args.label
