@@ -4,6 +4,8 @@
 
 Senior capstone project for COMP490 (Senior Seminar), Occidental College, Fall 2026.
 
+<p align="center"><img src="docs/images/gui.png" width="720" alt="Sax Harmonizer main window: key, harmony direction and transposition selectors, interval buttons, gain sliders and level meters"></p>
+
 | | |
 |---|---|
 | **Language / framework** | C++17, JUCE 9 (`juce_dsp` FFT), MSVC |
@@ -90,7 +92,7 @@ Output: `build/SaxHarmonizer_artefacts/Release/sax-harmonizer.exe`. The CMake bu
 3. **Choose the harmony.**
    - **Key**: the major key of the tune.
    - **Key written for**: `Concert (C)`, `Bb (soprano)` (also tenor) or `Eb (alto)`, so you can enter the key exactly as it appears on your part.
-   - **Above / Below**: which side of the melody the harmonies go.
+   - **Harmony** (`Above` / `Below`): which side of the melody the harmonies go.
    - **Interval buttons (2nd–7th)**: toggle up to four. Each one is a separate voice. **Clear** turns them all off.
 4. **Mix.** Use the **Dry**, **Harmony** and **Master** sliders (in dB). The output meter shows the final level.
 5. **Capture (optional).**
