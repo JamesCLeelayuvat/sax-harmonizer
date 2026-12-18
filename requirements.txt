@@ -1,4 +1,4 @@
-# Plotting scripts (Tests/SystemBenchmark/*.py, Tests/FftuneBenchmark, Tests/AubioBenchmark/plot_*.py). Tested with Python 3.14.7.
-# aubio_benchmark.py needs its own conda env instead: see Tests/AubioBenchmark/README.txt
+# Plotting scripts (Benchmarks/SystemBenchmark/*.py, Benchmarks/FftuneBenchmark, Benchmarks/AubioBenchmark/plot_*.py). Tested with Python 3.14.7.
+# aubio_benchmark.py needs its own conda env instead: see Benchmarks/AubioBenchmark/README.txt
 matplotlib==3.11.1
 numpy==2.5.2

@@ -90,7 +90,7 @@ if(SAX_BUILD_TESTS)
     endfunction()
 
     sax_add_test_app(PitchDetectorTests
-        Tests/PitchDetectorTests.cpp
+        Tests/PitchDetectorTests/PitchDetectorTests.cpp
         Source/DSP/PitchDetector.cpp)
 
     sax_add_test_app(PitchShifterTests
@@ -101,12 +101,12 @@ if(SAX_BUILD_TESTS)
 
     # Benchmark, not a test: always exits 0, so it isn't registered with ctest
     sax_add_console_app(Benchmark
-        Tests/BenchmarkRunner.cpp
+        Benchmarks/DetectorBenchmark/BenchmarkRunner.cpp
         Source/DSP/PitchDetector.cpp)
 
     # Whole-application benchmark, also not a test (writes a CSV, plotted by plot_results.py)
     sax_add_console_app(SystemBenchmark
-        Tests/SystemBenchmark/SystemBenchmark.cpp
+        Benchmarks/SystemBenchmark/SystemBenchmark.cpp
         Source/DSP/HarmonizerEngine.cpp
         Source/DSP/PitchDetector.cpp
         Source/DSP/PitchShifter.cpp

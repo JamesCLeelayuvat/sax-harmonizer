@@ -46,13 +46,11 @@ void HarmonizerEngine::process(juce::AudioBuffer<float> &buffer, int startSample
 
     pitchLog.push(logEntry); // does nothing unless logging is switched on in the GUI
 
-    // ISOLATION TEST: drop the dry signal so only the shifted voices are output.
-    // Restore with: buffer.applyGain(0, startSample, numSamples, parameters.dryGain);
-    buffer.clear(0, startSample, numSamples);
+    buffer.applyGain(0, startSample, numSamples, parameters.dryGain);
     outputCombined.applyGain(0, 0, numSamples, parameters.harmonyGain);
     buffer.addFrom(0, startSample, outputCombined, 0, 0, numSamples, 1.);
-    // ISOLATION TEST: normalise by voices only (no dry). Restore: 1.0f / (notes.getNumActiveVoices() + 1.0f)
-    buffer.applyGain(0, startSample, numSamples, 1.0f / std::max(1, notes.getNumActiveVoices()));
+    // Normalise by the number of signals mixed (dry + voices)
+    buffer.applyGain(0, startSample, numSamples, 1.0f / (notes.getNumActiveVoices() + 1.0f));
     /*
     get the intervals that it needs to be pitched by. assign each to a harmony voice.
     harmony voices will be initialized ahead of time. All summed together and scaled then output.

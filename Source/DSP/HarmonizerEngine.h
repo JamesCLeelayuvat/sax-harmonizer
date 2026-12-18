@@ -2,7 +2,6 @@
 
 #include <JuceHeader.h>
 #include "PitchShifter.h"
-#include "ReferencePitchShifter.h"
 #include "HarmonizerParameters.h"
 #include "PitchDetector.h"
 #include "../Midi/NoteController.h"
@@ -42,8 +41,7 @@ private:
     PitchDetector detector;
     NoteController notes;
     HarmonizerParameters parameters;
-    // ISOLATION TEST: routed through ReferencePitchShifter. Switch back to PitchShifter to compare.
-    std::vector<ReferencePitchShifter> voices = std::vector<ReferencePitchShifter>(DspConfig::maxVoices);
+    std::vector<PitchShifter> voices = std::vector<PitchShifter>(DspConfig::maxVoices);
     juce::AudioBuffer<float> input;
     juce::AudioBuffer<float> voiceOutput;    // one voice's output for this block
     juce::AudioBuffer<float> outputCombined; // all the voices summed
